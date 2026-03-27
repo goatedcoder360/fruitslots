@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fruit Slots</title>
+<style>
+    body {
+        background: radial-gradient(circle at center, #1a1a1a, #000);
+        color: white;
+        font-family: Arial, sans-serif;
+        margin: 0;
+    }
+
+    h1 {
+        text-align: center;
+        margin-top: 30px;
+        letter-spacing: 2px;
+    }
+
+    #balance {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        font-size: 20px;
+        background: #222;
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 2px solid gold;
+    }
+
+    .slot-container {
+        display: flex;
+        justify-content: center;
+        margin: 60px 0;
+    }
+
+    .reel {
+        width: 110px;
+        height: 110px;
+        border: 4px solid gold;
+        margin: 0 15px;
+        font-size: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: black;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    }
+
+    button {
+        display: block;
+        margin: auto;
+        padding: 15px 40px;
+        font-size: 20px;
+        background: linear-gradient(to right, gold, orange);
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+    }
+
+    #result {
+        text-align: center;
+        margin-top: 25px;
+        font-size: 26px;
+        height: 30px;
+    }
+</style>
+</head>
+<body>
+
+<div id="balance">💰 $50</div>
+
+<h1>FRUIT SLOTS</h1>
+
+<div class="slot-container">
+    <div class="reel" id="reel1">🍎</div>
+    <div class="reel" id="reel2">🍊</div>
+    <div class="reel" id="reel3">🍇</div>
+</div>
+
+<button onclick="spin()">SPIN ($5)</button>
+
+<div id="result"></div>
+
+<script>
+const symbols = ["🍎","🍊","🍋","🍉","🍇","🍓","🍒","🍍"];
+
+let balance = 50;
+let spinning = false;
+let freeSpin = false;
+
+function updateBalance() {
+    document.getElementById("balance").textContent = "💰 $" + balance;
+}
+
+function spin() {
+    if (spinning) return;
+
+    if (!freeSpin && balance < 5) {
+        document.getElementById("result").textContent = "💸 You're out of money!";
+        return;
+    }
+
+    spinning = true;
+
+    if (!freeSpin) {
+        balance -= 5;
+    }
+
+    freeSpin = false;
+    updateBalance();
+
+    document.getElementById("result").textContent = "";
+
+    let reels = [
+        document.getElementById("reel1"),
+        document.getElementById("reel2"),
+        document.getElementById("reel3")
+    ];
+
+    let intervals = reels.map((reel) => {
+        return setInterval(() => {
+            let rand = symbols[Math.floor(Math.random() * symbols.length)];
+            reel.textContent = rand;
+        }, 100);
+    });
+
+    setTimeout(() => clearInterval(intervals[0]), 1000);
+    setTimeout(() => clearInterval(intervals[1]), 1400);
+    setTimeout(() => clearInterval(intervals[2]), 1800);
+
+    setTimeout(() => {
+        let result = reels.map(r => r.textContent);
+        let winnings = 0;
+
+        if (result[0] === result[1] && result[1] === result[2]) {
+            winnings = 100; // BIG jackpot
+            freeSpin = true;
+            document.getElementById("result").textContent = "🎉 JACKPOT! +$100 + FREE SPIN!";
+        } 
+        else if (result[0] === result[1] || result[1] === result[2] || result[0] === result[2]) {
+            winnings = 25; // solid win
+            document.getElementById("result").textContent = "👍 Nice! +$25";
+        } 
+        else {
+            document.getElementById("result").textContent = "❌ No match";
+        }
+
+        balance += winnings;
+        updateBalance();
+
+        spinning = false;
+    }, 2000);
+}
+</script>
+
+</body>
+</html>
